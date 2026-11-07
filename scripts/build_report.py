@@ -141,9 +141,26 @@ def build():
         para.add_run().add_picture(str(ROOT/'artifacts/figures'/name),width=Inches(w or width))
         p(caption,'Caption'); md.extend([f'![{caption}](../artifacts/figures/{name})',''])
     def code(text):
-        para=p(text); para.paragraph_format.first_line_indent=Pt(0); para.paragraph_format.line_spacing=Pt(13)
-        for r in para.runs: r.font.name='Consolas'; r.font.size=Pt(9)
-        md[-2:] = ['```python' if not text.startswith('python ') else '```bash',text,'```','']
+        # One paragraph per line: a single paragraph with embedded newlines
+        # becomes a soft break, whose pitch Word rounds up to the body font
+        # and which cannot carry a fixed line spacing.
+        for line in text.split('\n'):
+            para=doc.add_paragraph(line,style='Normal')
+            para.paragraph_format.first_line_indent=Pt(0); para.paragraph_format.left_indent=Pt(0)
+            para.paragraph_format.space_before=Pt(0); para.paragraph_format.space_after=Pt(0)
+            para.paragraph_format.line_spacing=Pt(12)
+            para.paragraph_format.widow_control=False
+            pr=para._p.get_or_add_pPr()
+            for tag in ('w:autoSpaceDE','w:autoSpaceDN'):
+                el=OxmlElement(tag); el.set(qn('w:val'),'0'); pr.append(el)
+            el=OxmlElement('w:adjustRightInd'); el.set(qn('w:val'),'0'); pr.append(el)
+            for r in para.runs:
+                r.font.name='Consolas'; r.font.size=Pt(9)
+                rf=r._element.get_or_add_rPr().get_or_add_rFonts()
+                for key in list(rf.attrib):
+                    if 'theme' in key.lower(): del rf.attrib[key]
+                rf.set(qn('w:ascii'),'Consolas'); rf.set(qn('w:hAnsi'),'Consolas'); rf.set(qn('w:eastAsia'),'Consolas')
+        md.extend(['```python' if not text.startswith('python ') else '```bash',text,'```',''])
 
     page()
     h('目录')
