@@ -313,7 +313,9 @@ def build() -> dict:
         md.append("")
         md.append(block["reason"])
         md.append("")
-    (OUT / "关键代码摘录.md").write_text("\n".join(md).rstrip() + "\n", encoding="utf-8")
+    # newline="\n" keeps the bytes LF on Windows, which is what the
+    # repository's .gitattributes promises for narrative Markdown.
+    (OUT / "关键代码摘录.md").write_text("\n".join(md).rstrip() + "\n", encoding="utf-8", newline="\n")
 
     record = {
         "schema_version": 1,
