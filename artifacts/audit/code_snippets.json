@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "scope": "Extract key implementation snippets and render them Word-safe.",
+  "snippet_count": 8,
+  "wrap_width_by_level": {
+    "0": 97,
+    "1": 95,
+    "2": 92,
+    "3": 90,
+    "4": 87,
+    "5": 84,
+    "6": 82,
+    "7": 79
+  },
+  "indent": "paragraph_indent",
+  "indent_inches_per_level": 0.18,
+  "code_font": "Consolas",
+  "code_size_pt": 9,
+  "line_pitch_pt": 12,
+  "word_spacing_switches": [
+    "autoSpaceDE=0",
+    "autoSpaceDN=0",
+    "adjustRightInd=0"
+  ],
+  "blocks": [
+    {
+      "index": 1,
+      "title": "传输编码：base64 安全回退",
+      "source": "src/spam_classifier/email_parser.py",
+      "lines": 16,
+      "reason": "标准库宽松解码会把明文变成随机字节且不报错，故严格解码后再判明文。"
+    },
+    {
+      "index": 2,
+      "title": "未解码编码块的判别",
+      "source": "src/spam_classifier/email_parser.py",
+      "lines": 6,
+      "reason": "以空格为判据区分散文与编码块，可拦住双重编码。"
+    },
+    {
+      "index": 3,
+      "title": "并查集分组：近似重复连成组",
+      "source": "src/spam_classifier/data_split.py",
+      "lines": 20,
+      "reason": "合并方向确定，结果与遍历顺序无关；组内任一封为开发样本则整组进训练侧。"
+    },
+    {
+      "index": 4,
+      "title": "整组贪心分配",
+      "source": "src/spam_classifier/data_split.py",
+      "lines": 33,
+      "reason": "成本只算增量，且用签名打破平局，保证同一 seed 得到同一划分。"
+    },
+    {
+      "index": 5,
+      "title": "指纹链：加载即校验",
+      "source": "src/spam_classifier/model_inputs.py",
+      "lines": 7,
+      "reason": "代码改动而产物未重跑时直接拒绝加载，杜绝旧产物配新代码。"
+    },
+    {
+      "index": 6,
+      "title": "源码哈希归一化换行符",
+      "source": "src/spam_classifier/dataset.py",
+      "lines": 9,
+      "reason": "Windows 检出为 CRLF、Linux 为 LF，不归一化则哈希永远对不上。"
+    },
+    {
+      "index": 7,
+      "title": "只读测试集：整份读缓存但只返回所请求 ID",
+      "source": "src/spam_classifier/experiment_io.py",
+      "lines": 28,
+      "reason": "哈希必须读完整份，但只返回明确请求的 ID，从结构上杜绝误用测试集。"
+    },
+    {
+      "index": 8,
+      "title": "最终锁校验",
+      "source": "src/spam_classifier/experiment_io.py",
+      "lines": 26,
+      "reason": "把不调阈值、不重拟合等约束写进机器可校验的契约。"
+    }
+  ],
+  "passed": true
+}
